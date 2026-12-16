@@ -40,7 +40,8 @@ nav .links{display:flex;gap:24px;font-size:14px}
 #heroText h1 span:nth-child(2){animation-delay:.35s}#heroText h1 span:nth-child(3){animation-delay:.7s}
 @keyframes ink{from{color:transparent}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}.up{animation:up .9s 1s cubic-bezier(.2,.7,.2,1) both}
-#heroPanel{position:absolute;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--ill2);will-change:top,left,right,bottom}
+#heroPanel{position:absolute;top:92px;left:12px;right:12px;bottom:12px;transform-origin:50% 0;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--ill2);will-change:transform}
+#camLayer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .float{position:absolute;padding:12px 16px;display:flex;align-items:center;gap:12px;will-change:transform,opacity}
 #journey .stage{display:flex;flex-direction:column;padding:92px 12px 12px;gap:0}
@@ -50,7 +51,7 @@ nav .links{display:flex;gap:24px;font-size:14px}
 .cap h2{font-size:clamp(34px,5.4vw,76px)}
 .cap p{font-size:clamp(16px,1.4vw,19px);line-height:1.5;color:var(--mu);max-width:56ch}
 #jbar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--coral);transform-origin:left;transform:scaleX(0)}
-section.blk{padding:140px 0 0}
+section.blk{padding-top:140px}
 .head{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;margin-bottom:48px}
 .head h2{font-size:clamp(36px,5vw,64px)}
 .g{display:grid;gap:16px}
@@ -61,7 +62,8 @@ section.blk{padding:140px 0 0}
 @keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}.ping{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
 @keyframes nudge{50%{transform:translateY(6px)}}
 nav a{white-space:nowrap}
-@media (max-width:860px){nav .links,#signin{display:none}nav{padding:12px 12px 0}#heroText{padding-top:96px;gap:16px}#journey .stage{padding-top:84px}}
+@media (max-width:480px){.navcard{padding:6px 6px 6px 12px!important;gap:8px!important}.navcard>a{gap:7px!important}.brand{font-size:clamp(15px,4.6vw,18px)!important}.navcta{padding:10px clamp(8px,2.6vw,12px)!important;font-size:clamp(11px,3.4vw,13px)}}
+@media (max-width:860px){.wrap{padding-left:12px;padding-right:12px}section.blk{padding-top:96px}#heroPanel{top:84px}nav .links,#signin{display:none}nav{padding:12px 12px 0}#heroText{padding-top:96px;gap:16px}#journey .stage{padding-top:84px}#note{max-width:230px!important;padding:8px 10px;gap:3px!important}#note span{font-size:12px!important;line-height:1.3!important}#invite{padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){.blink,.bob,.dash,.ping,.up,#heroText h1 span{animation:none}}
 </style>
 </head>
@@ -69,10 +71,10 @@ nav a{white-space:nowrap}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hh" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" class="hl"></line></pattern></defs></svg>
 
 <nav>
-<div class="card" style="max-width:1200px;margin:0 auto;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px">
-<a href="index.html" style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="logo.png" alt="" style="width:22px;height:27px;object-fit:contain"><span style="font-weight:600;font-size:19px;letter-spacing:-.02em">PracticeStrategy</span></a>
+<div class="card navcard" style="max-width:1200px;margin:0 auto;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="index.html" style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="logo.png" alt="" style="width:22px;height:27px;object-fit:contain"><span class="brand" style="font-weight:600;font-size:19px;letter-spacing:-.02em">PracticeStrategy</span></a>
 <div class="links mono"><a href="#journey" style="padding:12px 0">How it works</a><a href="#features" style="padding:12px 0">Features</a><a href="#doors" style="padding:12px 0">Who it's for</a><a href="dark.html" style="padding:12px 0">Dark theme</a></div>
-<div class="mono" style="display:flex;align-items:center;gap:6px;font-size:14px"><a href="#" id="signin" style="padding:12px 14px">Sign in</a><a href="#" style="color:var(--on);background:var(--ill);border:1.5px solid var(--ink);padding:11px 16px;border-radius:4px">Get started free</a></div>
+<div class="mono" style="display:flex;align-items:center;gap:6px;font-size:14px"><a href="#" id="signin" style="padding:12px 14px">Sign in</a><a href="#" class="navcta" style="color:var(--on);background:var(--ill);border:1.5px solid var(--ink);padding:11px 16px;border-radius:4px">Get started free</a></div>
 </div>
 </nav>
 
@@ -116,7 +118,7 @@ nav a{white-space:nowrap}
 <text id="hScore" x="660" y="262" text-anchor="middle" style="font-family:'Familjen Grotesk',sans-serif;font-size:78px;font-weight:600;letter-spacing:-3px;fill:var(--ill)">0</text>
 <text x="660" y="290" text-anchor="middle" style="font-size:13px">STRONG FIT</text>
 <rect class="i1 hbar" x="592" y="310" width="132" height="8" rx="4"></rect><rect class="i1 hbar" x="592" y="328" width="118" height="8" rx="4"></rect><rect class="i1 hbar" x="592" y="346" width="126" height="8" rx="4"></rect><rect class="i4 hbar" x="592" y="364" width="96" height="8" rx="4"></rect>
-<circle class="i4 ping" cx="752" cy="160" r="9"></circle><circle class="i4" cx="752" cy="160" r="7"></circle>
+<circle class="i4" cx="752" cy="160" r="7"></circle>
 <g class="hpaper"><rect class="i2 k" x="-32" y="-41" width="64" height="82" rx="4"></rect><line class="k" x1="-18" y1="-18" x2="18" y2="-18"></line><line class="k" x1="-18" y1="-4" x2="10" y2="-4"></line></g>
 <g class="hpaper"><rect class="i2 k" x="-32" y="-41" width="64" height="82" rx="4"></rect><line class="k" x1="-18" y1="-18" x2="18" y2="-18"></line><line class="k" x1="-18" y1="-4" x2="10" y2="-4"></line></g>
 <g class="hpaper"><rect class="i2 k" x="-32" y="-41" width="64" height="82" rx="4"></rect><line class="k" x1="-18" y1="-18" x2="18" y2="-18"></line><line class="k" x1="-18" y1="-4" x2="10" y2="-4"></line></g>
@@ -142,7 +144,7 @@ nav a{white-space:nowrap}
 <section id="journey" style="height:620vh;margin-top:96px">
 <div class="stage">
 <div id="jPanel">
-<svg id="world" class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A proposal travels from a vendor's phone into the practice inbox, onto a scorecard and into the calendar">
+<div id="camLayer"><svg id="world" viewBox="-1000 -560 6200 1680" style="display:block" role="img" aria-label="A proposal travels from a vendor's phone into the practice inbox, onto a scorecard and into the calendar">
 <g id="cam">
 <rect class="i3" x="-4000" y="-3000" width="12000" height="7000"></rect>
 <polygon class="i1" points="-4000,-1500 1109,-1500 -289,2060 -4000,2060"></polygon>
@@ -164,13 +166,13 @@ nav a{white-space:nowrap}
 <polygon class="i3 k" points="420,316 560,316 572,342 408,342"></polygon>
 <rect class="i2 k inp" x="436" y="300" width="108" height="26" rx="3"></rect><rect class="i2 k inp" x="440" y="292" width="108" height="26" rx="3"></rect><rect class="i2 k inp" x="432" y="284" width="108" height="26" rx="3"></rect>
 <text x="490" y="366" text-anchor="middle" style="font-size:13px;fill:var(--on)"></text>
-<path id="s1path" class="k nf dash" d="M930 210 C 820 110, 700 200, 500 290"></path>
+<path id="s1path" class="k nf" style="stroke-dasharray:8 8" d="M930 210 C 820 110, 700 200, 500 290"></path>
 <rect class="i2 k" x="900" y="220" width="170" height="300" rx="24"></rect>
 <rect class="i3" x="914" y="252" width="142" height="232" rx="6"></rect>
 <rect class="i1" x="950" y="300" width="22" height="22"></rect><rect class="i1" x="998" y="300" width="22" height="22"></rect><rect class="i1" x="950" y="348" width="22" height="22"></rect><rect class="i1" x="978" y="328" width="14" height="14"></rect>
 <rect id="scan" class="i4" x="920" y="270" width="130" height="4" rx="2"></rect>
 <g id="submit"><rect class="i1 k" x="930" y="440" width="110" height="30" rx="6"></rect><text x="985" y="460" text-anchor="middle" style="font-size:12px;fill:var(--on)">SUBMIT</text></g>
-<g id="badge"><circle class="i4 k" cx="1120" cy="110" r="44"></circle><text x="1120" y="120" text-anchor="middle" style="font-family:'Patrick Hand SC',cursive;font-size:30px;fill:#fff">24/7</text></g>
+<g id="badge"><circle class="i4 k" cx="1040" cy="130" r="44"></circle><text x="1040" y="140" text-anchor="middle" style="font-family:'Patrick Hand SC',cursive;font-size:30px;fill:#fff">24/7</text></g>
 <polygon class="i2 k pl" points="-22,-14 24,0 -22,14 -12,0"></polygon><polygon class="i2 k pl" points="-22,-14 24,0 -22,14 -12,0"></polygon><polygon class="i2 k pl" points="-22,-14 24,0 -22,14 -12,0"></polygon>
 </g>
 
@@ -250,7 +252,7 @@ nav a{white-space:nowrap}
 <polygon id="fl1" class="i2 k" points="-30,-19 32,0 -30,19 -16,0"></polygon>
 <polygon id="fl2" class="i2 k" points="-30,-19 32,0 -30,19 -16,0"></polygon>
 </g>
-</svg>
+</svg></div>
 <div id="note" class="float card" style="right:2%;top:7%;max-width:290px;flex-direction:column;align-items:flex-start;gap:6px;opacity:0"><span class="mono" style="font-size:12px;color:var(--coral)">CORVANE BILLING · CAPPED AT 55</span><span style="font-size:15px;line-height:1.4">Leaving early could cost the rest of the contract's minimum fees.</span><span class="hand" style="font-size:19px;color:var(--ill)">Ask: what would we owe after year one?</span></div>
 <div id="invite" class="float card" style="left:2%;bottom:7%;flex-direction:column;align-items:flex-start;gap:2px;opacity:0"><span class="mono" style="font-size:12px;color:var(--ill)">CALENDAR INVITE SENT</span><span style="font-size:15px;font-weight:600">Wickerlane Patient Connect</span><span class="mono" style="font-size:12px;color:var(--mu)">Google · Outlook · Apple Calendar</span></div>
 <div id="jbar"></div>
@@ -334,7 +336,7 @@ nav a{white-space:nowrap}
 <div class="mono" style="display:flex;flex-direction:column;font-size:14px"><span style="color:var(--mu);padding-bottom:8px">START</span><a href="#" style="padding:7px 0">Starting a practice?</a><a href="#" style="padding:7px 0">Live demo</a><a href="#" style="padding:7px 0">Sign in</a></div>
 <div class="mono" style="display:flex;flex-direction:column;font-size:14px"><span style="color:var(--mu);padding-bottom:8px">LEGAL</span><a href="#" style="padding:7px 0">Terms of Service</a><a href="#" style="padding:7px 0">Privacy Policy</a><a href="#" style="padding:7px 0">AI Disclosure</a><a href="#" style="padding:7px 0">support@practicestrategy.io</a></div>
 </div>
-<div id="mark" class="fill" data-fill aria-hidden="true" style="font-weight:600;font-size:clamp(40px,13.4vw,194px);line-height:.85;letter-spacing:-.06em;white-space:nowrap;overflow:hidden">PracticeStrategy</div>
+<div id="mark" class="fill" data-fill aria-hidden="true" style="font-weight:600;font-size:100px;line-height:1.04;letter-spacing:-.06em;white-space:nowrap"><span>PracticeStrategy</span></div>
 <span class="mono" style="font-size:13px;color:var(--mu)">© 2026 Legacy Medical Solutions LLC</span>
 </footer>
 
@@ -351,37 +353,74 @@ nav a{white-space:nowrap}
   const hero = $('#hero'), jour = $('#journey'), heroText = $('#heroText'), heroPanel = $('#heroPanel'), hint = $('#hint');
   const hPapers = $$('.hpaper'), hBars = $$('.hbar').map((el) => ({ el, w: +el.getAttribute('width') })), hScore = $('#hScore');
   const hc1 = $('#hc1'), hc2 = $('#hc2');
-  const world = $('#world'), cam = $('#cam'), caps = $$('.cap'), jbar = $('#jbar');
-  const s1path = $('#s1path'), s1len = s1path.getTotalLength(), planes = $$('.pl'), inp = $$('.inp');
+  const world = $('#world'), cam = $('#cam'), heroSvg = $('#heroPanel svg'), camLayer = $('#camLayer'), mark = $('#mark'), caps = $$('.cap'), jbar = $('#jbar');
+  const table = (path, n = 140) => { const L = path.getTotalLength(), pts = []; for (let i = 0; i <= n; i++) { const a = path.getPointAtLength(L * i / n); pts.push([a.x, a.y]); } return pts; };
+  const T1 = table($('#s1path')), planes = $$('.pl'), inp = $$('.inp');
   const scan = $('#scan'), submit = $('#submit'), badge = $('#badge'), sign = $('#sign');
   const sbars = $$('.sbar').map((el) => ({ el, w: +el.dataset.w })), svals = $$('.sval').map((el) => ({ el, v: +el.dataset.v }));
   const needle = $('#needle'), garc = $('#garc'), gScore = $('#gScore'), mag = $('#mag'), note = $('#note');
   const hourH = $('#hourH'), minH = $('#minH'), circ = $('#circ'), env = $('#env'), chk = $('#chk'), invite = $('#invite');
-  const fps = [$('#fp1'), $('#fp2')].map((el) => ({ el, len: el.getTotalLength() })), fls = [$('#fl1'), $('#fl2')];
+  const fps = [$('#fp1'), $('#fp2')].map((el) => ({ el, tb: table(el) })), fls = [$('#fl1'), $('#fl2')];
   const cta = $('#cta');
 
   // camera keyframes: [progress, centre x, centre y, zoom-out factor, tilt]
   const K = [
-    [0.00, 470, 300, 0.80, -2], [0.14, 700, 290, 1.00, 0], [0.30, 660, 270, 1.00, 0],
+    [0.00, 470, 300, 0.86, -2], [0.14, 700, 290, 1.00, 0], [0.30, 660, 270, 1.00, 0],
     [0.38, 1330, 110, 1.42, 3], [0.46, 2010, 300, 0.86, -1], [0.62, 2130, 280, 1.00, 0],
     [0.70, 2900, 110, 1.42, -3], [0.78, 3500, 290, 0.86, 1], [1.00, 3640, 280, 1.02, 0]
   ];
+  // portrait screens: the camera visits one object at a time, each fitted whole  [progress, cx, cy, boxW, boxH, tilt]
+  const KP = [
+    [0.00, 360, 250, 660, 440, -2], [0.05, 1010, 320, 380, 570, 0], [0.155, 1010, 320, 380, 570, 0],
+    [0.19, 740, 310, 690, 450, 0], [0.27, 740, 310, 690, 450, 0], [0.30, 500, 300, 460, 320, 0],
+    [0.37, 1300, 40, 700, 500, 3], [0.45, 2146, 286, 480, 530, 0], [0.545, 2146, 286, 480, 530, 0],
+    [0.58, 1700, 345, 380, 520, 0], [0.64, 1700, 345, 380, 520, 0], [0.70, 3000, 40, 700, 500, -3],
+    [0.775, 3190, 230, 300, 300, 0], [0.80, 3190, 230, 300, 300, 0], [0.835, 3616, 268, 510, 490, 0],
+    [0.875, 3616, 268, 510, 490, 0], [0.91, 4014, 350, 320, 250, 0], [0.945, 4014, 350, 320, 250, 0],
+    [1.00, 3760, 275, 810, 490, 0]
+  ];
   const CAPS = [[-1, 0.355], [0.355, 0.695], [0.695, 2]];
 
-  let M = {}, sy = scrollY, last = -1;
+  let M = {}, sy = scrollY, last = -1, force = true;
   function measure() {
     const vh = innerHeight, vw = innerWidth;
     M = { vh, vw, hero: [hero.offsetTop, hero.offsetHeight - vh], jour: [jour.offsetTop, jour.offsetHeight - vh] };
-    M.rv = $$('[data-rv]').map((el) => { const t = el.style.transform; el.style.transform = 'none'; const r = el.getBoundingClientRect(); el.style.transform = t; return { el, top: r.top + scrollY, d: +el.dataset.rv || 0 }; });
-    M.fill = $$('[data-fill]').map((el) => ({ el, top: el.getBoundingClientRect().top + scrollY }));
-    M.cta = cta.getBoundingClientRect().top + scrollY;
-    const r = $('#jPanel').getBoundingClientRect(); M.asp = r.width / Math.max(1, r.height);
-    last = -1;
+    // footer wordmark: size it to span the column exactly
+    mark.style.fontSize = '100px';
+    mark.style.fontSize = (100 * mark.clientWidth / mark.firstElementChild.getBoundingClientRect().width * 0.985) + 'px';
+    const H = document.documentElement.scrollHeight;
+    M.rv = $$('[data-rv]').map((el) => { const t = el.style.transform; el.style.transform = 'none'; const r = el.getBoundingClientRect(); el.style.transform = t; const d = +el.dataset.rv || 0; return { el, d, top: Math.min(r.top + scrollY, H - vh * (0.34 * (1 + d) + 0.02)) }; });
+    M.fill = $$('[data-fill]').map((el) => ({ el, top: Math.min(el.getBoundingClientRect().top + scrollY, H - vh * 0.54) }));
+    M.cta = Math.min(cta.getBoundingClientRect().top + scrollY, H - vh * 0.62);
+    // hero: the scene starts just under the buttons, wherever they end on this screen
+    const ht = heroText.style.transform; heroText.style.transform = 'none';
+    const textBottom = heroText.lastElementChild.getBoundingClientRect().bottom - heroText.getBoundingClientRect().top;
+    heroText.style.transform = ht;
+    hint.style.visibility = textBottom + 60 > vh ? 'hidden' : 'visible';
+    M.ft = vw < 860 ? 84 : 92; M.st = Math.max(textBottom + 32, vh * 0.62); M.s0 = Math.min(1152, vw - 48) / (vw - 24);
+    // journey: the world is drawn once, then moved as one layer
+    const jp = $('#jPanel'); M.pw = jp.clientWidth; M.ph = Math.max(1, jp.clientHeight); M.asp = M.pw / M.ph;
+    M.P = M.asp < 1.3;
+    if (M.P) {
+      // small portrait panel: redraw through the viewBox, which stays sharp at any zoom
+      camLayer.style.width = camLayer.style.height = world.style.width = world.style.height = '100%';
+      camLayer.style.transform = 'none';
+    } else {
+      camLayer.style.width = camLayer.style.height = '';
+      world.setAttribute('viewBox', '-1000 -560 6200 1680'); cam.removeAttribute('transform');
+      M.wb = Math.max(1200, 520 * M.asp); M.S = M.pw / (M.wb * 0.86);
+      world.style.width = (6200 * M.S) + 'px'; world.style.height = (1680 * M.S) + 'px';
+    }
+    // hero scene: on tall panels frame the tray and clipboard instead of cropping the sides
+    const ha = heroPanel.offsetWidth / Math.max(1, heroPanel.offsetHeight);
+    if (ha < 1.2) { const W = Math.min(600, 1180 * ha), H = W / ha; heroSvg.setAttribute('viewBox', `${510 - W / 2} ${300 - H / 2} ${W} ${H}`); }
+    else heroSvg.setAttribute('viewBox', '0 0 1200 600');
+    last = -1; force = true;
   }
 
-  function along(path, len, u) {
-    const a = path.getPointAtLength(u * len), b = path.getPointAtLength(Math.min(len, u * len + 2));
-    return [a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI];
+  function along(tb, u) {
+    const f = cl(u) * (tb.length - 1), i = Math.min(tb.length - 2, Math.floor(f)), t = f - i, a = tb[i], b = tb[i + 1];
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI];
   }
 
   function drawHero(q) {
@@ -390,10 +429,7 @@ nav a{white-space:nowrap}
     const o = 1 - seg(q, 0.18, 0.46);
     heroText.style.opacity = o; heroText.style.visibility = o < 0.02 ? 'hidden' : 'visible';
     hint.style.opacity = 1 - seg(q, 0, 0.08);
-    const side = lerp(Math.max(24, (vw - 1152) / 2), 12, e);
-    heroPanel.style.top = lerp(vh * 0.8, vw < 860 ? 84 : 92, e) + 'px';
-    heroPanel.style.left = heroPanel.style.right = side + 'px';
-    heroPanel.style.bottom = lerp(-vh * 0.3, 12, e) + 'px';
+    heroPanel.style.transform = `translate3d(0,${lerp(M.st - M.ft, 0, e)}px,0) scale(${lerp(M.s0, 1, e)})`;
     hPapers.forEach((el, i) => {
       const t = seg(q, 0.32 + i * 0.11, 0.6 + i * 0.11), m = eo(t);
       const x = lerp(-120 - i * 60, 372 + i * 9, m), y = lerp(-60 + i * 70, 318 - i * 9, m) - Math.sin(Math.PI * t) * 90;
@@ -407,12 +443,18 @@ nav a{white-space:nowrap}
 
   function drawJourney(p) {
     // camera
-    let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++;
-    const a = K[i], b = K[i + 1], t = ease(seg(p, a[0], b[0]));
-    const cx = lerp(a[1], b[1], t), cy = lerp(a[2], b[2], t), z = lerp(a[3], b[3], t), rot = lerp(a[4], b[4], t);
-    const W = (M.asp < 1.3 ? 760 : Math.max(1200, 520 * M.asp)) * z, H = W / M.asp;
-    world.setAttribute('viewBox', `${cx - W / 2} ${cy - H / 2} ${W} ${H}`);
-    cam.setAttribute('transform', `rotate(${rot} ${cx} ${cy})`);
+    const KK = M.P ? KP : K;
+    let i = 0; while (i < KK.length - 2 && p > KK[i + 1][0]) i++;
+    const a = KK[i], b = KK[i + 1], t = ease(seg(p, a[0], b[0]));
+    const cx = lerp(a[1], b[1], t), cy = lerp(a[2], b[2], t);
+    if (M.P) {
+      const W = Math.max(lerp(a[3], b[3], t), lerp(a[4], b[4], t) * M.asp) * 1.06, H = W / M.asp;
+      world.setAttribute('viewBox', `${cx - W / 2} ${cy - H / 2} ${W} ${H}`);
+      cam.setAttribute('transform', `rotate(${lerp(a[5], b[5], t)} ${cx} ${cy})`);
+    } else {
+      const z = lerp(a[3], b[3], t), rot = lerp(a[4], b[4], t), k = M.pw / (M.wb * z) / M.S;
+      camLayer.style.transform = `translate3d(${M.pw / 2}px,${M.ph / 2}px,0) rotate(${rot}deg) scale(${k}) translate(${-(cx + 1000) * M.S}px,${-(cy + 560) * M.S}px)`;
+    }
     jbar.style.transform = `scaleX(${p})`;
 
     // chapter 1
@@ -420,11 +462,11 @@ nav a{white-space:nowrap}
     scan.setAttribute('transform', `translate(0 ${150 * Math.sin(Math.PI * seg(t1, 0, 0.4))})`);
     const press = Math.sin(Math.PI * seg(t1, 0.38, 0.46));
     submit.setAttribute('transform', `translate(${985 * press * 0.08} ${455 * press * 0.08}) scale(${1 - press * 0.08})`);
-    badge.setAttribute('transform', `rotate(${p * 540} 1120 110)`);
+    badge.setAttribute('transform', `rotate(${p * 540} 1040 130)`);
     sign.setAttribute('transform', `rotate(${Math.sin(p * 46) * 2.2} 230 -900)`);
     planes.forEach((el, n) => {
       const u = seg(t1, 0.44 + n * 0.14, 0.72 + n * 0.14);
-      const [x, y, ang] = along(s1path, s1len, u);
+      const [x, y, ang] = along(T1, u);
       el.setAttribute('transform', `translate(${x} ${y}) rotate(${ang})`);
       el.style.opacity = u > 0 && u < 1 ? 1 : 0;
       inp[n].style.opacity = u >= 1 ? 1 : 0;
@@ -432,7 +474,7 @@ nav a{white-space:nowrap}
 
     // flights between chapters
     [[0.30, 0.44], [0.64, 0.77]].forEach(([s, e2], n) => {
-      const u = ease(seg(p, s, e2)), [x, y, ang] = along(fps[n].el, fps[n].len, u);
+      const u = ease(seg(p, s, e2)), [x, y, ang] = along(fps[n].tb, u);
       fls[n].setAttribute('transform', `translate(${x} ${y}) rotate(${ang})`);
       fls[n].style.opacity = u > 0 && u < 1 ? 1 : 0;
       fps[n].el.style.strokeDashoffset = 1 - u;
@@ -441,12 +483,13 @@ nav a{white-space:nowrap}
 
     // chapter 2
     const t2 = seg(p, 0.44, 0.66);
-    sbars.forEach((o, n) => { const m = eo(seg(t2, 0.04 + n * 0.07, 0.36 + n * 0.07)); o.el.setAttribute('width', o.w * m); svals[n].el.textContent = Math.round(svals[n].v * m); });
-    const g = eo(seg(t2, 0.1, 0.72));
+    const tb = M.P ? seg(t2, 0, 0.5) : t2, tg = M.P ? seg(t2, 0.5, 1) : t2;
+    sbars.forEach((o, n) => { const m = eo(seg(tb, 0.04 + n * 0.07, 0.36 + n * 0.07)); o.el.setAttribute('width', o.w * m); svals[n].el.textContent = Math.round(svals[n].v * m); });
+    const g = eo(seg(tg, 0.1, 0.72));
     needle.setAttribute('transform', `rotate(${lerp(-90, 68, g)} 260 420)`);
     garc.style.strokeDashoffset = 1 - g * 0.88;
     gScore.textContent = Math.round(88 * g);
-    const mg = ease(t2);
+    const mg = ease(tb);
     mag.setAttribute('transform', `translate(${-150 * mg} ${250 * mg})`);
     const nt = eo(seg(t2, 0.72, 0.88)) * (1 - seg(p, 0.675, 0.705));
     note.style.opacity = nt; note.style.transform = `translateY(${(1 - nt) * 20}px)`;
@@ -474,10 +517,10 @@ nav a{white-space:nowrap}
 
   function drawRest() {
     const { vh } = M;
-    for (const o of M.rv) { const e = eo(cl((sy + vh - o.top) / (vh * 0.34) - o.d)); o.el.style.opacity = e; o.el.style.transform = `translateY(${(1 - e) * 56}px)`; }
-    for (const o of M.fill) o.el.style.setProperty('--f', (cl((sy + vh * 0.9 - o.top) / (vh * 0.42)) * 100).toFixed(1));
-    const c = eo(cl((sy + vh - M.cta) / (vh * 0.6)));
-    cta.style.transform = `scale(${0.88 + c * 0.12})`;
+    for (const o of M.rv) { const e = +eo(cl((sy + vh - o.top) / (vh * 0.34) - o.d)).toFixed(3); if (e !== o.v) { o.v = e; o.el.style.opacity = e; o.el.style.transform = `translate3d(0,${(1 - e) * 56}px,0)`; } }
+    for (const o of M.fill) { const f = (cl((sy + vh * 0.9 - o.top) / (vh * 0.42)) * 100).toFixed(0); if (f !== o.v) { o.v = f; o.el.style.setProperty('--f', f); } }
+    const c = +eo(cl((sy + vh - M.cta) / (vh * 0.6))).toFixed(3);
+    if (c !== M.cv) { M.cv = c; cta.style.transform = `scale(${0.88 + c * 0.12})`; }
   }
 
   function frame() {
@@ -486,9 +529,10 @@ nav a{white-space:nowrap}
     if (Math.abs(target - sy) < 0.2) sy = target;
     if (sy !== last) {
       last = sy;
-      drawHero(cl((sy - M.hero[0]) / M.hero[1]));
-      drawJourney(cl((sy - M.jour[0]) / M.jour[1]));
-      drawRest();
+      const hq = (sy - M.hero[0]) / M.hero[1], jq = (sy - M.jour[0]) / M.jour[1];
+      if (force || hq < 1.3) drawHero(cl(hq));
+      if (force || (jq > -0.25 && jq < 1.25)) drawJourney(cl(jq));
+      drawRest(); force = false;
     }
     requestAnimationFrame(frame);
   }
@@ -496,6 +540,7 @@ nav a{white-space:nowrap}
   measure();
   addEventListener('resize', measure);
   addEventListener('load', measure);
+  setTimeout(measure, 2600);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   requestAnimationFrame(frame);
 })();
