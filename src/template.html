@@ -41,7 +41,7 @@ nav .links{display:flex;gap:24px;font-size:14px}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}.up{animation:up .9s 1s cubic-bezier(.2,.7,.2,1) both}
 #heroPanel{position:absolute;top:92px;left:12px;right:12px;bottom:12px;transform-origin:50% 0;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--ill2);will-change:transform}
 #camLayer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-.sp{position:absolute;display:block;will-change:transform}.sp>canvas{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.sp{position:absolute;display:block;will-change:transform}#jc{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .off .dash,.off .blink,.off .bob,.off #hint span{animation-play-state:paused}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform}
 .float{position:absolute;padding:12px 16px;display:flex;align-items:center;gap:12px;will-change:transform,opacity}
@@ -367,8 +367,6 @@ nav a{white-space:nowrap}
     el.remove();
   }
   const mk = (els, x, y, w, h, off = 0) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'sp'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true'); els.forEach((e) => s.appendChild(e)); return { el: s, x, y, w, h, off }; };
-  const bgC = document.createElement('canvas'); bgC.className = 'sp';
-  const bgL = { el: bgC, x: 0, y: 0, w: 1, h: 1 };
   const gaugeEls = [garc]; for (let i = 0, e = garc; i < 5; i++) { e = e.nextElementSibling; gaugeEls.push(e); }
   const g1 = $('#s1'), g2 = $('#s2'), g3 = $('#s3');
   g2.removeAttribute('transform'); g3.removeAttribute('transform');
@@ -378,13 +376,37 @@ nav a{white-space:nowrap}
   const gaugeS = mk(gaugeEls, 1570, 232, 380, 278, 1500), magS = mk([mag], 2194, 84, 192, 192, 1500);
   const clockS = mk([hourH, minH, minH.nextElementSibling], 3092, 132, 196, 196, 3000), circS = mk([circ], 3752, 242, 80, 68, 3000), envS = mk([env], 3890, 222, 256, 190, 3000);
   const flS = fls.map((el) => mk([el], -48, -48, 96, 96));
-  const S1 = mk([g1], 20, 40, 1160, 640), S2 = mk([g2], 1580, 30, 820, 510, 1500), S3 = mk([g3], 3060, 30, 800, 480, 3000);
-  const TR = [{ x: 478, y: -185, w: 1674, h: 490 }, { x: 2328, y: -175, w: 1474, h: 455 }].map((o, n) => {
-    const clip = document.createElement('div'); clip.className = 'sp'; clip.style.overflow = 'hidden';
-    const cv = document.createElement('canvas'); clip.appendChild(cv);
-    return Object.assign(o, { el: clip, cv, c: FL[n], tb: bez(FL[n]) });
+  // Everything that never changes (colour bands, hatching, the three scenes, the flight trails)
+  // is painted straight onto one screen-sized canvas each frame. Only the small moving pieces are layers.
+  const hold = document.createElementNS(NS, 'svg'); hold.setAttribute('aria-hidden', 'true');
+  hold.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden';
+  [g1, g2, g3].forEach((g) => hold.appendChild(g)); document.body.appendChild(hold);
+  const jc = document.createElement('canvas'); jc.id = 'jc'; jc.setAttribute('aria-hidden', 'true'); camLayer.before(jc);
+  const jx = jc.getContext('2d');
+  const TR = FL.map((c) => bez(c));
+  const rr = (q, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); if (!r) { q.rect(x, y, w, h); return; } q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); };
+  // read each scene once into a list of shapes with their final colours
+  const readScenes = () => [g1, g2, g3].map((g, n) => {
+    const items = [];
+    for (const el of g.querySelectorAll('rect,polygon,line,circle,path,text')) {
+      const cs = getComputedStyle(el), tag = el.tagName, A = (k) => +el.getAttribute(k) || 0, it = { a: +cs.opacity };
+      if (tag === 'text') {
+        const str = el.textContent; if (!str.trim()) continue;
+        Object.assign(it, { s: cs.textTransform === 'uppercase' ? str.toUpperCase() : str, x: A('x'), y: A('y'), font: `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, al: { middle: 'center', end: 'right' }[cs.textAnchor] || 'left', fill: cs.fill });
+      } else {
+        let q = new Path2D();
+        if (tag === 'rect') rr(q, A('x'), A('y'), A('width'), A('height'), A('rx'));
+        else if (tag === 'polygon') { const v = el.getAttribute('points').trim().split(/[\s,]+/).map(Number); for (let i = 0; i < v.length; i += 2) i ? q.lineTo(v[i], v[i + 1]) : q.moveTo(v[i], v[i + 1]); q.closePath(); }
+        else if (tag === 'line') { q.moveTo(A('x1'), A('y1')); q.lineTo(A('x2'), A('y2')); }
+        else if (tag === 'circle') q.arc(A('cx'), A('cy'), A('r'), 0, Math.PI * 2);
+        else q = new Path2D(el.getAttribute('d'));
+        Object.assign(it, { p: q, fill: cs.fill, fa: +cs.fillOpacity, stroke: cs.stroke, lw: parseFloat(cs.strokeWidth) || 0, dash: cs.strokeDasharray === 'none' ? [] : cs.strokeDasharray.split(/[\s,]+/).map(parseFloat), cap: cs.strokeLinecap, join: cs.strokeLinejoin });
+      }
+      items.push(it);
+    }
+    return { dx: n * 1500, items };
   });
-  const L = [bgL, S1, S2, S3, ...TR, signS, badgeS, scanS, submitS, inpS, rowsS, gaugeS, magS, clockS, circS, envS, ...planeS, ...flS];
+  const L = [signS, badgeS, scanS, submitS, inpS, rowsS, gaugeS, magS, clockS, circS, envS, ...planeS, ...flS];
   L.forEach((o) => camLayer.appendChild(o.el));
   world.remove();
   camLayer.setAttribute('role', 'img');
@@ -423,38 +445,56 @@ nav a{white-space:nowrap}
     x0 -= 40; y0 -= 40; x1 += 40; y1 += 40;
     // pixels per world unit: sharp at the closest zoom, capped so the layers stay a sensible size
     const S = Math.min(pw / minW, (P ? 2.4 : 4) / dpr);
-    Object.assign(M, { pw, ph, asp, P, KF, S });
-    Object.assign(bgL, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+    const d = Math.min(dpr, 2, Math.sqrt(7e6 / (pw * ph)));
+    jc.width = Math.max(1, Math.round(pw * d)); jc.height = Math.max(1, Math.round(ph * d));
+    const css = getComputedStyle(document.documentElement);
+    Object.assign(M, { pw, ph, asp, P, KF, S, d: jc.width / pw, ill: css.getPropertyValue('--ill').trim(), ink: css.getPropertyValue('--ink').trim(), scenes: readScenes() });
     signS.y = Math.max(-900, y0); signS.h = 240 - signS.y;
-    S1.h = Math.max(520, y1 - 40);
     for (const o of L) {
       const s = o.el.style; s.left = o.x * S + 'px'; s.top = o.y * S + 'px'; s.width = o.w * S + 'px'; s.height = o.h * S + 'px';
       if (o.el.tagName === 'svg') o.el.setAttribute('viewBox', `${o.x - (o.off || 0)} ${o.y} ${o.w} ${o.h}`);
     }
     signS.el.style.transformOrigin = `${170 * S}px ${(-900 - signS.y) * S}px`;
     envS.el.style.transformOrigin = `${120 * S}px ${103 * S}px`;
-    // background bands and hatching: painted once to a bitmap
-    const css = getComputedStyle(document.documentElement), ill = css.getPropertyValue('--ill').trim(), ill2 = css.getPropertyValue('--ill2').trim(), ink = css.getPropertyValue('--ink').trim();
-    const d = Math.min(dpr, Math.sqrt((P ? 5e6 : 12e6) / (bgL.w * bgL.h * S * S)), 8192 / (bgL.w * S));
-    bgC.width = Math.max(1, Math.round(bgL.w * S * d)); bgC.height = Math.max(1, Math.round(bgL.h * S * d));
-    const g = bgC.getContext('2d'), fx = bgC.width / bgL.w, fy = bgC.height / bgL.h;
-    g.setTransform(fx, 0, 0, fy, -x0 * fx, -y0 * fy);
+  }
+
+  // one frame of the still artwork, seen through the camera
+  function paint(cx, cy, vis, rot, p) {
+    const { pw, ph, d } = M, z = pw / vis, r = rot * Math.PI / 180;
+    jx.setTransform(1, 0, 0, 1, 0, 0); jx.clearRect(0, 0, jc.width, jc.height);
+    jx.setTransform(d, 0, 0, d, 0, 0); jx.translate(pw / 2, ph / 2); jx.rotate(r); jx.scale(z, z); jx.translate(-cx, -cy);
+    const hw = vis / 2, hh = hw * ph / pw, ar = Math.abs(r), ex = hw * Math.cos(ar) + hh * Math.sin(ar) + 20, ey = hw * Math.sin(ar) + hh * Math.cos(ar) + 20;
+    const x0 = cx - ex, x1 = cx + ex, y0 = cy - ey, y1 = cy + ey, step = 10 * Math.SQRT2;
     for (const sh of bgShapes) {
-      g.beginPath();
-      if (!sh.pts) g.rect(x0, y0, bgL.w, bgL.h);
-      else { for (let i = 0; i < sh.pts.length; i += 2) i ? g.lineTo(sh.pts[i], sh.pts[i + 1]) : g.moveTo(sh.pts[i], sh.pts[i + 1]); g.closePath(); }
-      if (!sh.hatch) { g.fillStyle = sh.cls === 'i1' ? ill : ill2; g.fill(); continue; }
-      g.save(); g.clip(); g.beginPath();
-      const step = 10 * Math.SQRT2;
-      for (let c = Math.floor((x0 + y0) / step) * step; c < x1 + y1; c += step) { g.moveTo(c - y0, y0); g.lineTo(c - y1, y1); }
-      g.strokeStyle = ill; g.globalAlpha = 0.35; g.lineWidth = 1.5; g.stroke(); g.restore();
+      if (!sh.pts) continue;
+      let lo = 1e9, hi = -1e9; for (let i = 0; i < sh.pts.length; i += 2) { lo = Math.min(lo, sh.pts[i]); hi = Math.max(hi, sh.pts[i]); }
+      if (hi < x0 || lo > x1) continue;
+      jx.beginPath(); for (let i = 0; i < sh.pts.length; i += 2) i ? jx.lineTo(sh.pts[i], sh.pts[i + 1]) : jx.moveTo(sh.pts[i], sh.pts[i + 1]); jx.closePath();
+      if (!sh.hatch) { jx.fillStyle = M.ill; jx.fill(); continue; }
+      jx.save(); jx.clip(); jx.beginPath();
+      for (let c = Math.floor((x0 + y0) / step) * step; c < x1 + y1; c += step) { jx.moveTo(c - y0, y0); jx.lineTo(c - y1, y1); }
+      jx.strokeStyle = M.ill; jx.globalAlpha = 0.35; jx.lineWidth = 1.5; jx.stroke(); jx.restore();
     }
-    for (const t of TR) {
-      const dt = Math.min(dpr, 1.25), c = t.cv; c.width = Math.max(1, Math.round(t.w * S * dt)); c.height = Math.max(1, Math.round(t.h * S * dt));
-      const q = c.getContext('2d'), f = c.width / t.w; q.setTransform(f, 0, 0, f, -t.x * f, -t.y * f);
-      q.beginPath(); q.moveTo(t.c[0], t.c[1]); q.bezierCurveTo(t.c[2], t.c[3], t.c[4], t.c[5], t.c[6], t.c[7]);
-      q.strokeStyle = ink; q.globalAlpha = 0.55; q.lineWidth = 3; q.lineCap = 'round'; q.stroke();
+    for (const sc of M.scenes) {
+      if (sc.dx + 1300 < x0 || sc.dx - 100 > x1) continue;
+      jx.save(); jx.translate(sc.dx, 0);
+      for (const it of sc.items) {
+        jx.globalAlpha = it.a;
+        if (it.s) { jx.font = it.font; jx.textAlign = it.al; jx.fillStyle = it.fill; jx.fillText(it.s, it.x, it.y); continue; }
+        if (it.fill !== 'none') { jx.globalAlpha = it.a * it.fa; jx.fillStyle = it.fill; jx.fill(it.p); jx.globalAlpha = it.a; }
+        if (it.stroke !== 'none' && it.lw) { jx.strokeStyle = it.stroke; jx.lineWidth = it.lw; jx.lineCap = it.cap; jx.lineJoin = it.join; jx.setLineDash(it.dash); jx.stroke(it.p); }
+      }
+      jx.restore();
     }
+    // the trail behind the proposal as it flies between chapters
+    [[0.30, 0.44], [0.64, 0.77]].forEach(([s, e2], n) => {
+      const u = ease(seg(p, s, e2)), al = 1 - seg(p, e2 + 0.02, e2 + 0.07); if (u <= 0 || al <= 0) return;
+      const tb = TR[n], f = u * (tb.length - 1), i = Math.min(tb.length - 1, Math.floor(f));
+      jx.beginPath(); jx.moveTo(tb[0][0], tb[0][1]); for (let j = 1; j <= i; j++) jx.lineTo(tb[j][0], tb[j][1]);
+      if (i < tb.length - 1) jx.lineTo(lerp(tb[i][0], tb[i + 1][0], f - i), lerp(tb[i][1], tb[i + 1][1], f - i));
+      jx.strokeStyle = M.ink; jx.globalAlpha = 0.55 * al; jx.lineWidth = 3; jx.lineCap = 'round'; jx.lineJoin = 'round'; jx.setLineDash([]); jx.stroke();
+    });
+    jx.globalAlpha = 1;
   }
 
   function measure() {
@@ -512,6 +552,7 @@ nav a{white-space:nowrap}
     const a = KF[i], b = KF[i + 1], t = ease(seg(p, a[0], b[0]));
     const cx = lerp(a[1], b[1], t), cy = lerp(a[2], b[2], t), k = M.pw / (lerp(a[3], b[3], t) * S);
     sty(camLayer, 'transform', `translate3d(${r2(M.pw / 2)}px,${r2(M.ph / 2)}px,0) rotate(${lerp(a[4], b[4], t).toFixed(3)}deg) scale(${k.toFixed(4)}) translate3d(${r2(-cx * S)}px,${r2(-cy * S)}px,0)`);
+    paint(cx, cy, lerp(a[3], b[3], t), lerp(a[4], b[4], t), p);
     sty(jbar, 'transform', `scaleX(${p.toFixed(4)})`);
     const move = (o, x, y, rot) => sty(o.el, 'transform', `translate3d(${r2(x * S)}px,${r2(y * S)}px,0)` + (rot == null ? '' : ` rotate(${r2(rot)}deg)`));
 
@@ -528,14 +569,11 @@ nav a{white-space:nowrap}
       sty(inp[n], 'opacity', u >= 1 ? 1 : 0);
     });
 
-    // flights between chapters: the trail is uncovered by a sliding window, not redrawn
+    // the proposal flying between chapters (its trail is painted on the canvas)
     [[0.30, 0.44], [0.64, 0.77]].forEach(([s, e2], n) => {
-      const u = ease(seg(p, s, e2)), tr = TR[n], [x, y, ang] = along(tr.tb, u);
+      const u = ease(seg(p, s, e2)), [x, y, ang] = along(TR[n], u);
       move(flS[n], x, y, ang);
       sty(flS[n].el, 'opacity', u > 0 && u < 1 ? 1 : 0);
-      const hide = r2((1 - (u <= 0 ? 0 : cl((x - tr.x) / tr.w))) * tr.w * S);
-      sty(tr.el, 'transform', `translate3d(${-hide}px,0,0)`); sty(tr.cv, 'transform', `translate3d(${hide}px,0,0)`);
-      sty(tr.el, 'opacity', u <= 0 ? 0 : r2(1 - seg(p, e2 + 0.02, e2 + 0.07)));
     });
 
     // chapter 2
@@ -607,7 +645,7 @@ nav a{white-space:nowrap}
   sw.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('ps-theme', root.dataset.theme); } catch (e) {}
-    syncSw(); layoutWorld();
+    syncSw(); layoutWorld(); last = -1; force = true;
   });
   syncSw();
 
