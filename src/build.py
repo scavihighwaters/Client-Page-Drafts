@@ -14,14 +14,15 @@ for i in range(35):
     if 1 <= d <= 31:
         cal.append(f'<text x="{430+(i%7)*60}" y="{160+(i//7)*62}" text-anchor="middle" style="font-size:17px;opacity:.75">{d}</text>')
 t = t.replace('[[ROWS]]', '\n'.join(rows)).replace('[[CAL]]', '\n'.join(cal))
-LIGHT = ':root{--paper:#eee9df;--grid:rgba(28,27,24,.07);--ink:#1c1b18;--mu:#5c5850;--card:#fbf9f5;--ln:#d3ccbf;--ill:#0e6b5c;--ill2:#cfe2d9;--sheet:#f8f5ef;--coral:#d4452a;--on:#ffffff;color-scheme:light}'
-DARK = ':root{--paper:#0f1412;--grid:rgba(238,233,223,.05);--ink:#ece7dc;--mu:#a7a196;--card:#171d1a;--ln:#2c3530;--ill:#2fbf98;--ill2:#16302a;--sheet:#1f2824;--coral:#ff7051;--on:#0f1412;color-scheme:dark}'
-def make(root, href, label):
-    s = t.replace('[[ROOT]]', root).replace('[[THEME_HREF]]', href).replace('[[THEME_LABEL]]', label)
-    assert not any(k in s for k in ('[[ROOT', '[[THEME', '[[ROWS', '[[CAL'))
+# palette after illoca.unseen.co: beige graph paper, cobalt, sand, charcoal, coral
+LIGHT = ':root{--paper:#eadfc9;--grid:rgba(66,66,66,.13);--ink:#373737;--mu:#636363;--card:#fdf8f0;--ln:#d2c3a6;--ill:#1549bd;--ill2:#d5cab5;--sheet:#fdf8f0;--coral:#e76051;--on:#fdf8f0;color-scheme:light}'
+DARK = 'html[data-theme="dark"]{--paper:#0e1424;--grid:rgba(234,223,201,.06);--ink:#eadfc9;--mu:#a8a092;--card:#151d33;--ln:#2a3555;--ill:#3565dc;--ill2:#1a2440;--sheet:#222d4d;--coral:#f0705f;--on:#fdf8f0;color-scheme:dark}'
+def make(default):
+    s = t.replace('[[ROOT]]', LIGHT + '\n' + DARK).replace('[[DEFAULT]]', default)
+    assert not any(k in s for k in ('[[ROOT', '[[THEME', '[[DEFAULT', '[[ROWS', '[[CAL'))
     return s
-light = make(LIGHT, 'dark.html', 'Dark theme')
+light = make('light')
 for name in ('index.html', 'light.html'):
     open(os.path.join(out, name), 'w').write(light)
-open(os.path.join(out, 'dark.html'), 'w').write(make(DARK, 'index.html', 'Light theme'))
+open(os.path.join(out, 'dark.html'), 'w').write(make('dark'))
 print('built')
