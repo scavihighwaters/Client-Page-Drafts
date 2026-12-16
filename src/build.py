@@ -7,12 +7,12 @@ crit = [('Value and fit', 9), ('ROI and payback', 9), ('Price vs. budget', 9), (
 rows = []
 for i, (l, v) in enumerate(crit):
     y = 144 + i * 42
-    rows.append(f'<text x="472" y="{y+10}" style="font-family:\'Familjen Grotesk\',sans-serif;font-size:15px">{l}</text><rect class="i3" x="664" y="{y}" width="144" height="10" rx="5"></rect><rect class="i1 sbar" data-w="{round(144*v/10)}" x="664" y="{y}" width="0" height="10" rx="5"></rect><text class="sval" data-v="{v}" x="818" y="{y+10}" style="font-size:13px">0</text>')
+    rows.append(f'<text x="472" y="{y+10}" style="font-size:14px">{l}</text><rect class="i3" x="664" y="{y}" width="144" height="10" rx="5"></rect><rect class="i1 sbar" data-w="{round(144*v/10)}" x="664" y="{y}" width="0" height="10" rx="5"></rect><text class="sval" data-v="{v}" x="818" y="{y+10}" style="font-size:14px">0</text>')
 cal = []
 for i in range(35):
     d = i - 2
     if 1 <= d <= 31:
-        cal.append(f'<text x="{430+(i%7)*60}" y="{160+(i//7)*62}" text-anchor="middle" style="font-size:17px;opacity:.75">{d}</text>')
+        cal.append(f'<text x="{430+(i%7)*60}" y="{160+(i//7)*62}" text-anchor="middle" style="font-size:16px;opacity:.75">{d}</text>')
 t = t.replace('[[ROWS]]', '\n'.join(rows)).replace('[[CAL]]', '\n'.join(cal))
 # palette after illoca.unseen.co: beige graph paper, cobalt, sand, charcoal, coral
 LIGHT = ':root{--paper:#eadfc9;--grid:rgba(66,66,66,.13);--ink:#373737;--mu:#636363;--card:#fdf8f0;--ln:#d2c3a6;--ill:#1549bd;--ill2:#d5cab5;--sheet:#fdf8f0;--coral:#e76051;--on:#fdf8f0;color-scheme:light}'
